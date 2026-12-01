@@ -27,6 +27,12 @@ namespace Profiles.Framework
         {
             try
             {
+                // Only disable caching for authenticated sessions to avoid caching personalized content.
+                if (IsAuthenticatedSession())
+                {
+                    ApplyNoStoreCacheHeaders();
+                }
+
                 /* Addressing Cookie Without SameSite Attribute Scan finding.  Check Anti-Forgery Token */
                 if (IsPostBack)
                 {
@@ -79,6 +85,26 @@ namespace Profiles.Framework
                 Response.Redirect(Root.Domain + "/error/default.aspx");
                 Response.End();
             }
+        }
+
+        private void ApplyNoStoreCacheHeaders()
+        {
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+            Response.Cache.SetRevalidation(HttpCacheRevalidation.AllCaches);
+            Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
+            Response.Cache.SetMaxAge(TimeSpan.Zero);
+            Response.Cache.SetProxyMaxAge(TimeSpan.Zero);
+            Response.Cache.AppendCacheExtension("must-revalidate, proxy-revalidate");
+            Response.Headers["Pragma"] = "no-cache";
+        }
+
+        private bool IsAuthenticatedSession()
+        {
+            SessionManagement sessionmanagement = new SessionManagement();
+            Session session = sessionmanagement.Session();
+
+            return session != null && (session.UserID > 0 || session.PersonID > 0);
         }
 
 
