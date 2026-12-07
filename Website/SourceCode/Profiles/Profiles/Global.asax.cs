@@ -139,7 +139,7 @@ namespace Profiles
             Framework.Utilities.DebugLogging.Log("*** {Application_BeginRequest} IIS IS Processing: " + path);           
         }
 
-        // Enforce cache behavior by response content type rather than URL extension.
+        // Apply cache policy based on response content type instead of URL shape/extension.
         void Application_PreSendRequestHeaders(object sender, EventArgs e)
         {
             ApplyContentTypeAwareCachePolicy();
@@ -147,7 +147,7 @@ namespace Profiles
 
         private void ApplyContentTypeAwareCachePolicy()
         {
-            if (Response == null)
+            if (Response == null || Request == null)
             {
                 return;
             }
