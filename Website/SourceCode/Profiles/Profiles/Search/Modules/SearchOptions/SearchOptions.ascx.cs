@@ -12,6 +12,7 @@
 */
 using System;
 using System.Collections.Generic;
+using System.Web;
 using System.Xml;
 
 
@@ -45,7 +46,13 @@ namespace Profiles.Search.Modules.SearchOptions
                 tab = "all";
             }
 
-            litModifySearch.Text = "<a href=\"javascript:modify('" + Root.Domain + "','" + tab + "','" + base.MasterPage.SearchRequest + "');\">" + "Modify Search" + "</a>";
+            string modifyHref = string.Format(
+                "javascript:modify('{0}','{1}','{2}');",
+                HttpUtility.JavaScriptStringEncode(Root.Domain ?? string.Empty),
+                HttpUtility.JavaScriptStringEncode(tab ?? string.Empty),
+                HttpUtility.JavaScriptStringEncode(base.MasterPage.SearchRequest ?? string.Empty));
+
+            litModifySearch.Text = "<a href=\"" + HttpUtility.HtmlAttributeEncode(modifyHref) + "\">Modify Search</a>";
 
             if (Request.QueryString["searchfor"].IsNullOrEmpty())
                 searchfor = Request.Form["txtSearchFor"];
@@ -64,7 +71,12 @@ namespace Profiles.Search.Modules.SearchOptions
                     searchfor = xmlsearchrequest.SelectSingleNode("SearchOptions/MatchOptions/SearchString").InnerText;
             }
 
-            litSearchOtherInstitutions.Text = "<a href='" + Root.Domain + "/direct/default.aspx?keyword=" + searchfor + "&searchrequest=" + base.MasterPage.SearchRequest + "&searchtype=" + Request.QueryString["searchtype"] + "'>" + "Search Other Institutions" + "</a>";
+            string searchOtherInstitutionsUrl = Root.Domain + "/direct/default.aspx?keyword=" +
+                HttpUtility.UrlEncode(searchfor ?? string.Empty) +
+                "&searchrequest=" + HttpUtility.UrlEncode(base.MasterPage.SearchRequest ?? string.Empty) +
+                "&searchtype=" + HttpUtility.UrlEncode(Request.QueryString["searchtype"] ?? string.Empty);
+
+            litSearchOtherInstitutions.Text = "<a href=\"" + HttpUtility.HtmlAttributeEncode(searchOtherInstitutionsUrl) + "\">Search Other Institutions</a>";
         }
 
         private XmlDocument SearchData { get; set; }

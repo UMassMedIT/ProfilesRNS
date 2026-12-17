@@ -12,6 +12,7 @@
 */
 using System;
 using System.Collections.Generic;
+using System.Web;
 using System.Xml;
 
 using Profiles.Framework.Utilities;
@@ -55,15 +56,15 @@ namespace Profiles.Search.Modules.SearchCriteria
                 //   output += "<li>" + base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchString", base.Namespaces).InnerText + "</li>";
                 foreach (XmlNode n in base.BaseData.SelectNodes("rdf:RDF/rdf:Description/vivo:overview/SearchDetails/SearchPhraseList/SearchPhrase", base.Namespaces))
                 {
-                    output += "<li>" + n.InnerText + "</li>";
+                    output += BuildListItem(n.InnerText);
                 }
             }
 
             if (base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://xmlns.com/foaf/0.1/lastName']", base.Namespaces) != null)
-                output += "<li>" + base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://xmlns.com/foaf/0.1/lastName']", base.Namespaces).InnerText + "</li>";
+                output += BuildListItem(base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://xmlns.com/foaf/0.1/lastName']", base.Namespaces).InnerText);
 
             if (base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://xmlns.com/foaf/0.1/firstName']", base.Namespaces) != null)
-                output += "<li>" + base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://xmlns.com/foaf/0.1/firstName']", base.Namespaces).InnerText + "</li>";
+                output += BuildListItem(base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://xmlns.com/foaf/0.1/firstName']", base.Namespaces).InnerText);
 
             if (base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://profiles.catalyst.harvard.edu/ontology/prns#hasPersonFilter']", base.Namespaces) != null)
             {
@@ -76,7 +77,7 @@ namespace Profiles.Search.Modules.SearchCriteria
                         foreach (GenericListItem gi in data.GetOtherOptions(s))
                         {
                             Filters = data.GetConvertedURIListItem(data.GetListOfFilters(), gi.Value);
-                            output += "<li>" + Filters + "</li>";
+                            output += BuildListItem(Filters);
                         }
                     }
                 }
@@ -88,7 +89,7 @@ namespace Profiles.Search.Modules.SearchCriteria
                     foreach (XmlNode x in base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property='http://profiles.catalyst.harvard.edu/ontology/prns#hasPersonFilter']", base.Namespaces))
                     {
                         s = data.GetConvertedURIListItem(g, x.InnerText);
-                        output += "<li>" + s + "</li>";
+                        output += BuildListItem(s);
                     }
                 }
             }
@@ -99,7 +100,7 @@ namespace Profiles.Search.Modules.SearchCriteria
                     Institution = "(Except)";
 
                 Institution += data.GetConvertedURIListItem(data.GetInstitutions(), base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property2='http://vivoweb.org/ontology/core#positionInOrganization']", base.Namespaces).InnerText);
-                output += "<li>" + Institution + "</li>";
+                output += BuildListItem(Institution);
             }
 
             if (base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property2='http://profiles.catalyst.harvard.edu/ontology/prns#positionInDepartment']", base.Namespaces) != null)
@@ -108,13 +109,13 @@ namespace Profiles.Search.Modules.SearchCriteria
                     Department = "(Except) ";
 
                 Department += data.GetConvertedURIListItem(data.GetDepartments(), base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property2='http://profiles.catalyst.harvard.edu/ontology/prns#positionInDepartment']", base.Namespaces).InnerText);
-                output += "<li>" + Department + "</li>";
+                output += BuildListItem(Department);
             }
 
             if (base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property2='http://profiles.catalyst.harvard.edu/ontology/prns#positionInDivision']", base.Namespaces) != null)
             {
                 Division = data.GetConvertedURIListItem(data.GetDivisions(), base.BaseData.SelectSingleNode("rdf:RDF/rdf:Description/vivo:overview/SearchOptions/MatchOptions/SearchFiltersList/SearchFilter[@Property2='http://profiles.catalyst.harvard.edu/ontology/prns#positionInDivision']", base.Namespaces).InnerText);
-                output += "<li>" + Division + "</li>";
+                output += BuildListItem(Division);
             }
 
 
@@ -127,7 +128,7 @@ namespace Profiles.Search.Modules.SearchCriteria
                     if (base.BaseData.SelectSingleNode(".").InnerXml.Contains(gi.Value) && !gi.Value.IsNullOrEmpty())
                     {
                         Rank = gi.Text;
-                        output += "<li>" + Rank + "</li>";
+                        output += BuildListItem(Rank);
                     }
                 }
             }
@@ -144,6 +145,11 @@ namespace Profiles.Search.Modules.SearchCriteria
 
             litSearchCriteria.Text = output;
 
+        }
+
+        private static string BuildListItem(string value)
+        {
+            return "<li>" + HttpUtility.HtmlEncode(value ?? string.Empty) + "</li>";
         }
 
         private string Institution { get; set; }
