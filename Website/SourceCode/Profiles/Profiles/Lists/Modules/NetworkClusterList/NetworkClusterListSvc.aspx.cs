@@ -10,7 +10,6 @@ namespace Profiles.Lists.Modules.NetworkClusterList
           
             string listid = Request.QueryString["p"].ToString();
             Response.ContentType = "application/json; charset=utf-8";
-            Response.AppendHeader("Access-Control-Allow-Origin", "*");
             Response.Write(Profiles.Lists.Utilities.DataIO.GetNetworkRadialCoAuthors(listid));   
         }
     }

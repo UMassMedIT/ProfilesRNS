@@ -157,6 +157,12 @@ namespace Profiles
             SessionManagement sessionmanagement = new SessionManagement();
             Session session = sessionmanagement.Session();
 
+            // Prevent caching only for authenticated session responses to avoid caching personalized content.
+            if (session != null && (session.UserID > 0 || session.PersonID > 0))
+            {
+                ApplyNoStoreCacheHeaders();
+            }
+
             URLResolve resolve = data.GetResolvedURL(param0,
                                    param1,
                                    param2,
@@ -230,6 +236,18 @@ namespace Profiles
 
             Framework.Utilities.DebugLogging.Log("{REST.aspx.cs} ProcessRequest() end ");
 
+        }
+
+        private void ApplyNoStoreCacheHeaders()
+        {
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+            Response.Cache.SetRevalidation(HttpCacheRevalidation.AllCaches);
+            Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
+            Response.Cache.SetMaxAge(TimeSpan.Zero);
+            Response.Cache.SetProxyMaxAge(TimeSpan.Zero);
+            Response.Cache.AppendCacheExtension("must-revalidate, proxy-revalidate");
+            Response.Headers["Pragma"] = "no-cache";
         }
     }
 }
