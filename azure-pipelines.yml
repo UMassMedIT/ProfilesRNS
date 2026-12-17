@@ -114,7 +114,7 @@ stages:
                  RemoveAdditionalFilesFlag: true
                  XmlVariableSubstitution: true
 
-             - task: CopyFiles@1
+             - task: CopyFiles@2
                inputs:
                 SourceFolder: '$(Build.ArtifactStagingDirectory)/../$(Parameters.ArtifactName)'
                 Contents: 'web.dev.config'
